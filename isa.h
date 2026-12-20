@@ -48,7 +48,10 @@ typedef struct {
 } MY64_INSN;
 
 /* CPU API */
+/* Initialize all state, including memory, to zero. */
 void my64_cpu_init(MY64_CPU *cpu);
+/* Reset execution state while preserving memory contents. */
+void my64_cpu_reset(MY64_CPU *cpu);
 int my64_cpu_step(MY64_CPU *cpu);
 int my64_cpu_run(MY64_CPU *cpu, uint64_t max_steps);
 

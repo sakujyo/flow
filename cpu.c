@@ -1,7 +1,4 @@
 #include "isa.h"
-#include <string.h>
-#include <stdio.h>
-#include <limits.h>
 /* --------------------------------------------------
    Error handling
    -------------------------------------------------- */
@@ -10,13 +7,15 @@ static int cpu_error(
     int code,
     const char *message)
 {
+    size_t i = 0;
     cpu->error = code;
-    snprintf(
-            cpu->error_message,
-            sizeof(cpu->error_message),
-            "%s",
-            message
-            );
+    if (message == NULL)
+        message = "";
+    while (i + 1 < sizeof(cpu->error_message) && message[i] != '\0') {
+        cpu->error_message[i] = message[i];
+        i++;
+    }
+    cpu->error_message[i] = '\0';
     return 0;
 }
 /* --------------------------------------------------
@@ -163,16 +162,36 @@ static int64_t sign_extend_32(uint32_t value)
 static int64_t as_signed(uint64_t value)
 {
     int64_t result;
-    memcpy(&result, &value, sizeof(result));
+    uint8_t *destination = (uint8_t *)&result;
+    const uint8_t *source = (const uint8_t *)&value;
+    size_t i;
+    for (i = 0; i < sizeof(result); i++)
+        destination[i] = source[i];
     return result;
 }
 /* --------------------------------------------------
-   CPU initialization
+   CPU reset and initialization
    -------------------------------------------------- */
+void my64_cpu_reset(MY64_CPU *cpu)
+{
+    size_t i;
+    for (i = 0; i < MY64_REGISTER_COUNT; i++)
+        cpu->r[i] = 0;
+    cpu->pc = 0;
+    /* Stack grows downward */
+    cpu->sp = MY64_MEMORY_SIZE;
+    cpu->halted = 0;
+    cpu->error = MY64_ERROR_NONE;
+    cpu->error_message[0] = '\0';
+}
+
 void my64_cpu_init(MY64_CPU *cpu)
 {
-    memset(cpu, 0, sizeof(*cpu));
-    /* Stack grows downward */
+    uint8_t *bytes = (uint8_t *)cpu;
+    size_t i;
+    for (i = 0; i < sizeof(*cpu); i++)
+        bytes[i] = 0;
+    /* Stack grows downward. */
     cpu->sp = MY64_MEMORY_SIZE;
 }
 /* --------------------------------------------------
