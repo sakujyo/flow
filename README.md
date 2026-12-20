@@ -34,7 +34,10 @@ Early development.
 
 ## Build & Test
 
-Requires Microsoft Visual C++ (MSVC).
+The native test suite can be built with either Microsoft Visual C++
+(MSVC) or Clang.
+
+### MSVC
 
 ```bat
 cl /nologo /W4 ^
@@ -56,6 +59,30 @@ Run the resulting executable:
 
 ```bat
 test.exe
+```
+
+### Clang
+
+```sh
+clang -Wall -o test-native.exe \
+  tests/test.c \
+  tests/common/test_asm.c \
+  tests/common/test_common.c \
+  tests/cpu/test_lifecycle.c \
+  tests/isa/test_alu.c \
+  tests/isa/test_branch.c \
+  tests/isa/test_control.c \
+  tests/isa/test_immediate.c \
+  tests/isa/test_memory.c \
+  tests/isa/test_stack.c \
+  test_main.c \
+  cpu.c
+```
+
+Run the resulting executable:
+
+```sh
+./test-native.exe
 ```
 
 ## Design Philosophy
@@ -155,5 +182,14 @@ following the branch instruction, in 8-byte instruction units. `LDI64` occupies
 address; the returned byte array starts at offset zero and is loaded at that
 address by passing the same address to `cpu.loadProgram()`.
 
-Run assembler unit tests with `node test-assembler.js`, and the assembler/WASM
-integration test with `node test-assembler-wasm.js [path/to/my64.wasm]`.
+Run assembler unit tests with:
+
+```sh
+node test-assembler.js
+```
+
+Run the assembler/WASM integration test with:
+
+```sh
+node test-assembler-wasm.js [path/to/my64.wasm]
+```
