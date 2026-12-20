@@ -43,5 +43,4 @@
 #define MY64_OP_RET       0x73
 /* 128-bit instructions */
 #define MY64_OP_LDI64     0xC0
-/* Instruction length */
 #endif
