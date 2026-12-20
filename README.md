@@ -193,3 +193,25 @@ Run the assembler/WASM integration test with:
 ```sh
 node test-assembler-wasm.js [path/to/my64.wasm]
 ```
+
+## Assembly file runner
+
+Run an assembly source file on the WebAssembly emulator with `run-asm.js`:
+
+```sh
+node run-asm.js my64.wasm examples/add.asm --result r3
+```
+
+The runner reads the source file, assembles it with `assembler.js`, loads
+the resulting program into the WASM emulator, and executes it up to the step
+limit. The selected result register is required explicitly with `--result`;
+its unsigned 64-bit value is printed in decimal and hexadecimal after a normal
+`HALT`. The default step limit is 1,000,000 instructions and can be
+changed with `--max-steps`. Assembly errors, CPU errors, and programs that
+reach the step limit exit with a non-zero status.
+
+Test the file runner with:
+
+```sh
+node test-run-asm.js my64.wasm
+```
