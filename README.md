@@ -215,3 +215,17 @@ Test the file runner with:
 ```sh
 node test-run-asm.js my64.wasm
 ```
+## flow language (experimental)
+
+The initial flow compiler accepts a single source file containing one
+parameterless `main` function. It compiles typed local variables, arithmetic,
+comparisons, `if`/`else`, `while`, and `return` to MY64 assembly.
+
+```sh
+node test-flow-compiler.js
+node flowc.js examples/sum.flow examples/sum.asm
+node run-asm.js my64.wasm examples/sum.asm --result r0
+```
+
+See [docs/FLOW-LANGUAGE.md](docs/FLOW-LANGUAGE.md) for the intentionally
+limited initial syntax and current ABI status.

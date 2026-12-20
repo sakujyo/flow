@@ -1,0 +1,11 @@
+fn main() -> u64 {
+  let i: u64 = 0;
+  let sum: u64 = 0;
+
+  while i < 11 {
+    sum = sum + i;
+    i = i + 1;
+  }
+
+  return sum;
+}
