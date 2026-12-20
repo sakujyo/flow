@@ -119,3 +119,41 @@ and the absence of imported host functions.
 
 The first supported target is `wasm32`. The native C API and test suite remain
 available independently of the WebAssembly adapter.
+
+## JavaScript assembler
+
+`assembler.js` provides a two-pass assembler that returns a `Uint8Array`, ready
+for `cpu.loadProgram()` in `my64.js`.
+
+```js
+const { assemble } = require('./assembler');
+const program = assemble(`
+  LDI r1, 7
+  LDI r2, 5
+  ADD r3, r1, r2
+  HALT
+`);
+cpu.loadProgram(program);
+```
+
+The initial syntax uses comma-separated operands:
+
+- `MOV rd, ra`; `LDI rd, imm`; `LDI64 rd, imm64`
+- `LOAD rd, ra, signed_offset`; `STORE rd, ra, signed_offset`
+- `PUSH rd`; `POP rd`; `ADJSP signed_byte_count`
+- `ADD`/`SUB`/`MUL`/`DIVU`/`DIVS`/`AND`/`OR`/`XOR`/`SHL`/`SHR`/`SAR rd, ra, rb`
+- `NOT rd, ra`
+- Conditional branches: `BEQ`/`BNE`/`BLT`/`BGT`/`BLE`/`BGE` and unsigned variants,
+  written as `mnemonic ra, rb, label`
+- `JMP label`; `CALL label`; `RET`; `NOP`; `HALT`
+
+Labels may appear alone or before an instruction. Semicolon and `//` start
+comments. Numeric literals support decimal, hexadecimal, binary, and digit
+separators. Branch labels are resolved relative to the address immediately
+following the branch instruction, in 8-byte instruction units. `LDI64` occupies
+16 bytes. `assemble(source, { origin })` accepts an optional 8-byte-aligned load
+address; the returned byte array starts at offset zero and is loaded at that
+address by passing the same address to `cpu.loadProgram()`.
+
+Run assembler unit tests with `node test-assembler.js`, and the assembler/WASM
+integration test with `node test-assembler-wasm.js [path/to/my64.wasm]`.
