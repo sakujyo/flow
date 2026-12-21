@@ -18,7 +18,7 @@ async function main() {
     ['i64 unary negation', 'fn main() -> i64 { return -1; }', 0xffffffffffffffffn],
     ['i64 minimum', 'fn main() -> i64 { return -9223372036854775808; }', 0x8000000000000000n],
     ['negated i64 minimum wraps', 'fn main() -> i64 { return -(-9223372036854775808); }', 0x8000000000000000n],
-    ['signed division', 'fn main() -> i64 { let a: i64 = -21; let b: i64 = 4; return a / b; }', 0xfffffffffffffffbn],
+    ['signed division truncates toward zero', 'fn main() -> i64 { let a: i64 = -21; let b: i64 = 4; return a / b; }', 0xfffffffffffffffbn],
     ['signed comparison', 'fn main() -> u64 { let a: i64 = -2; let b: i64 = -1; if a < b { return 1; } else { return 0; } }', 1n],
     ['boolean not', 'fn main() -> u64 { let b: bool = !false; if b { return 7; } return 0; }', 7n],
     ['nested control flow', 'fn main() -> u64 { let i: u64 = 0; let s: u64 = 0; while i < 6 { if i < 4 { s = s + i; } i = i + 1; } return s; }', 6n],
