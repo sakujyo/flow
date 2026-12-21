@@ -10,7 +10,12 @@ async function main() {
   const cases = [
     ['precedence', 'fn main() -> u64 { return 2 + 3 * 4; }', 14n],
     ['u64 wraparound', 'fn main() -> u64 { return 18446744073709551615 + 1; }', 0n],
+    ['u64 subtraction wraparound', 'fn main() -> u64 { return 0 - 1; }', 0xffffffffffffffffn],
+    ['i64 addition wraparound', 'fn main() -> i64 { return 9223372036854775807 + 1; }', 0x8000000000000000n],
+    ['i64 subtraction wraparound', 'fn main() -> i64 { return -9223372036854775808 - 1; }', 0x7fffffffffffffffn],
+    ['i64 multiplication wraparound', 'fn main() -> i64 { let a: i64 = 4611686018427387904; return a * 4; }', 0n],
     ['i64 minimum', 'fn main() -> i64 { return -9223372036854775808; }', 0x8000000000000000n],
+    ['negated i64 minimum wraps', 'fn main() -> i64 { return -(-9223372036854775808); }', 0x8000000000000000n],
     ['signed division', 'fn main() -> i64 { let a: i64 = -21; let b: i64 = 4; return a / b; }', 0xfffffffffffffffbn],
     ['signed comparison', 'fn main() -> u64 { let a: i64 = -2; let b: i64 = -1; if a < b { return 1; } else { return 0; } }', 1n],
     ['boolean not', 'fn main() -> u64 { let b: bool = !false; if b { return 7; } return 0; }', 7n],
