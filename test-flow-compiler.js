@@ -26,6 +26,7 @@ compiles('/* block\ncomment */ fn main() -> u64 { // line comment\n let x: u64 =
 assert.match(compiles(source('return 2 + 3 * 4;')).assembly, /MUL[\s\S]*ADD/);
 assert.match(compiles(source('return 20 - 6 - 2;')).assembly, /SUB/);
 assert.match(compiles(source('let b: bool = !false; if b == true { return 1; } return 0;')).assembly, /XOR/);
+compiles(i64('let a: i64 = 1; let b: i64 = 2; let c: bool = (a < b) == true; if c { return 1; } return 0;'));
 
 assert.match(compiles(source('let a: u64 = 1; let b: u64 = 2; if a < b { return 1; } return 0;')).assembly, /BLTU/);
 assert.match(compiles(i64('let a: i64 = 1; let b: i64 = 2; if a < b { return 1; } return 0;')).assembly, /BLT /);
