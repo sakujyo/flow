@@ -128,6 +128,10 @@ govern future constructs such as function arguments.
 The supported statements are local declarations, assignments, `if`/`else`,
 `while`, and `return`.
 
+Local declarations, assignments, and `return` statements must end with a
+semicolon. `if` and `while` statements end with their block and do not take a
+trailing semicolon.
+
 An `if` condition must be `bool`. The `else` block is optional:
 
 ```flow
