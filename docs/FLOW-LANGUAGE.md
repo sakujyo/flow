@@ -96,8 +96,10 @@ determines how that bit pattern is interpreted.
 
 Comparisons and division do depend on signedness. `i64` comparisons use
 signed ordering and `i64` division is signed; `u64` comparisons and division
-are unsigned. Division by zero is a runtime error. Signed division of the
-minimum `i64` value by `-1` is also a runtime error.
+are unsigned. Signed integer division truncates the quotient toward zero
+rather than toward negative infinity. For example, `-21 / 4` evaluates to
+`-5`. Division by zero is a runtime error. Signed division of the minimum
+`i64` value by `-1` is also a runtime error.
 
 ### Evaluation order
 
