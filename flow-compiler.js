@@ -328,7 +328,8 @@ class Generator {
   statement(s) {
     if (s.kind === 'let') {
       const type = this.checkExpr(s.value, s.type);
-      const target = this.local(s.name, type, s.token), value = this.expression(s.value);
+      const value = this.expression(s.value);
+      const target = this.local(s.name, type, s.token);
       this.emit('MOV r' + target.reg + ', r' + value);
       this.release(value);
     } else if (s.kind === 'set') {
