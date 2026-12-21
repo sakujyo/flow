@@ -29,7 +29,27 @@ async function main() {
     assert.equal(cpu.getRegister(0), expected, name + ': wrong result');
   }
 
-  console.log('flow WASM execution tests: PASS (' + cases.length + ' cases)');
+  const runtimeErrors = [
+    ['signed division by zero',
+      'fn main() -> i64 { let a: i64 = 1; let b: i64 = 0; return a / b; }',
+      4, /Division by zero/],
+    ['unsigned division by zero',
+      'fn main() -> u64 { let a: u64 = 1; let b: u64 = 0; return a / b; }',
+      4, /Division by zero/],
+    ['signed division overflow',
+      'fn main() -> i64 { let a: i64 = -9223372036854775808; let b: i64 = -1; return a / b; }',
+      5, /Signed division overflow/],
+  ];
+
+  for (const [name, source, errorCode, message] of runtimeErrors) {
+    cpu.loadProgram(compile(source).binary);
+    assert.equal(cpu.run(100000), false, name + ': execution should fail');
+    assert.equal(cpu.getError(), errorCode, name + ': wrong MY64 error code');
+    assert.match(cpu.getErrorMessage(), message, name + ': wrong error message');
+  }
+
+  console.log('flow WASM execution tests: PASS (' + cases.length +
+    ' success cases, ' + runtimeErrors.length + ' runtime-error cases)');
 }
 
 main().catch(error => {
