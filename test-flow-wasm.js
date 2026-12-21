@@ -16,6 +16,7 @@ async function main() {
     ['boolean not', 'fn main() -> u64 { let b: bool = !false; if b { return 7; } return 0; }', 7n],
     ['nested control flow', 'fn main() -> u64 { let i: u64 = 0; let s: u64 = 0; while i < 6 { if i < 4 { s = s + i; } i = i + 1; } return s; }', 6n],
     ['comparison expression', 'fn main() -> u64 { let a: u64 = 3; let b: bool = a == 3; if b { return 9; } return 0; }', 9n],
+    ['nested comparison expression', 'fn main() -> u64 { let a: i64 = 1; let b: i64 = 2; let c: bool = (a < b) == true; if c { return 11; } return 0; }', 11n],
     ['scope shadowing', 'fn main() -> u64 { let x: u64 = 3; if true { let x: u64 = 8; } return x; }', 3n],
     ['loop sum', 'fn main() -> u64 { let i: u64 = 0; let s: u64 = 0; while i < 11 { s = s + i; i = i + 1; } return s; }', 55n],
   ];
