@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Clang and LLD
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang lld
+
+      - name: Build native test suite
+        run: |
+          clang -Wall -o test-native \
+            tests/test.c \
+            tests/common/test_asm.c \
+            tests/common/test_common.c \
+            tests/cpu/test_lifecycle.c \
+            tests/isa/test_alu.c \
+            tests/isa/test_branch.c \
+            tests/isa/test_control.c \
+            tests/isa/test_immediate.c \
+            tests/isa/test_memory.c \
+            tests/isa/test_stack.c \
+            test_main.c \
+            cpu.c
+
+      - name: Run native tests
+        run: ./test-native
+
+      - name: Build WebAssembly emulator
+        run: ./build-wasm.sh my64.wasm
+
+      - name: Run JavaScript and WebAssembly tests
+        run: |
+          node test-assembler.js
+          node test-wasm.js my64.wasm
+          node test-assembler-wasm.js my64.wasm
+          node test-run-asm.js my64.wasm
+          node test-flow-compiler.js
+          node test-flow-wasm.js my64.wasm
