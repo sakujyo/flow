@@ -31,6 +31,13 @@ Supported types: u64, i64, bool.
 Supported statements: typed local declaration, assignment, if/else,
 while, and return.
 
+Every function must explicitly return a value on every reachable path.
+A path that reaches the closing brace without returning is a compile-time
+error. Statements that are structurally unreachable are also compile-time
+errors. An if/else statement is considered non-fallthrough only when both
+branches are non-fallthrough. A while statement is conservatively considered
+capable of terminating, even when its condition is a literal true.
+
 Supported expressions: integer and boolean literals, variable references,
 unary - and !, arithmetic + - * /, and comparisons
 == != < <= > >=.
