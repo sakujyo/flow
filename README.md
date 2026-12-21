@@ -111,7 +111,7 @@ The emulator core can be built for WebAssembly without a WASI sysroot or a C
 standard library:
 
 ```sh
-./build-wasm.sh my64.wasm
+bash ./build-wasm.sh my64.wasm
 node test-wasm.js my64.wasm
 ```
 
