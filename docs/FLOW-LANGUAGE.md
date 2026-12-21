@@ -87,7 +87,7 @@ operand of unary minus when an `i64` value is expected, allowing the minimum
 
 Both `u64` and `i64` use 64-bit modular arithmetic for addition,
 subtraction, multiplication, and unary negation. Results wrap modulo
-(2^{64}); these operations do not raise overflow errors.
+\(2^{64}\); these operations do not raise overflow errors.
 
 For example, in `i64`, adding one to the maximum value produces the minimum
 value, and negating the minimum value produces the minimum value again.
