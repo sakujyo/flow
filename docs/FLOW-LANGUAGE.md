@@ -48,8 +48,8 @@ Assignment updates an existing variable:
 count = count + 1;
 ```
 
-A variable must be declared before it is used. A declaration is visible only
-after its initializer has been checked. A nested block introduces a scope.
+A variable must be declared before it is used. Its initializer is evaluated
+before the new binding becomes visible. A nested block introduces a scope.
 An inner declaration may shadow an outer variable; duplicate declarations in
 the same scope are errors.
 
@@ -121,7 +121,7 @@ govern future constructs such as function arguments.
 The supported statements are local declarations, assignments, `if`/`else`,
 `while`, and `return`.
 
-An `if` condition must be `bool`:
+An `if` condition must be `bool`. The `else` block is optional:
 
 ```flow
 if ready {
