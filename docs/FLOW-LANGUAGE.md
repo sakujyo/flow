@@ -1,67 +1,147 @@
-# flow language (initial subset)
+# flow language reference (initial subset)
 
-flow is a small, single-source high-level language compiled to MY64 assembly.
-The initial implementation is deliberately narrow: it is a compiler experiment,
-not a C implementation or a stable language specification.
+flow is an experimental, statically typed programming language. This document
+describes the source-language rules of the initial compiler subset. It does not
+define MY64 instructions, registers, or code-generation strategy.
 
-## Pipeline
+This is an evolving draft, not a stable language specification. Sections marked
+**Provisional** describe current behavior that still needs an explicit design
+decision before the language semantics are frozen.
 
-flow source -> lexer -> recursive-descent statement parser with a Pratt
-expression parser -> type checking and register-based code generation ->
-MY64 assembly -> the existing JavaScript assembler.
+## Source files and lexical structure
 
-The parser uses no parser generator or runtime dependency. Recursive descent
-keeps statement grammar explicit; Pratt parsing keeps expression precedence
-in one small table and makes new operators straightforward to add.
+A source file contains exactly one function definition:
 
-## Initial syntax
+```flow
+fn main() -> u64 {
+    return 0;
+}
+```
 
-    fn main() -> u64 {
-      let i: u64 = 0;
-      let sum: u64 = 0;
-      while i < 11 {
-        sum = sum + i;
-        i = i + 1;
-      }
-      return sum;
-    }
+Whitespace separates tokens and is otherwise insignificant. Both line comments
+(`//`) and block comments (`/* ... */`) are supported. Block comments do not
+nest. An unterminated block comment is a compile-time error.
 
-Supported types: u64, i64, bool.
+Identifiers begin with an ASCII letter or underscore and continue with ASCII
+letters, digits, or underscores. The words `fn`, `let`, `if`, `else`,
+`while`, `return`, `true`, and `false` are reserved.
 
-Supported statements: typed local declaration, assignment, if/else,
-while, and return.
+Integer literals use decimal, hexadecimal (`0x`), or binary (`0b`)
+notation. Underscores may separate digits, but may not lead, trail, or repeat.
 
-Every function must explicitly return a value on every reachable path.
-A path that reaches the closing brace without returning is a compile-time
-error. Statements that are structurally unreachable are also compile-time
-errors. An if/else statement is considered non-fallthrough only when both
-branches are non-fallthrough. A while statement is conservatively considered
-capable of terminating, even when its condition is a literal true.
+## Types and declarations
 
-Supported expressions: integer and boolean literals, variable references,
-unary - and !, arithmetic + - * /, and comparisons
-== != < <= > >=.
+The supported types are:
 
-The initial compiler accepts one parameterless main function. It assigns
-locals to registers r1-r15 and expression temporaries to r16-r31. Programs
-must fit this register-only subset; spilling, function calls, arrays, pointers,
-memory access, and multiple functions are not implemented yet.
+- `u64`: 64-bit unsigned integer.
+- `i64`: 64-bit signed integer.
+- `bool`: boolean value.
 
-Integer literals are checked against their contextual u64 or i64 type.
-Arithmetic follows MY64's 64-bit behavior. Signed comparisons and division
-use the signed MY64 instructions; unsigned comparisons and division use the
-unsigned forms.
+A local variable declaration has an explicit type and initializer:
 
-## ABI status
+```flow
+let count: u64 = 0;
+let ready: bool = false;
+```
 
-There is no function-call ABI yet because this subset has only main.
-The ABI will be specified before adding function calls. It must define argument
-and return-value registers, caller/callee-saved registers, stack discipline,
-and alignment. MY64's current ISA exposes PUSH/POP/ADJSP but does not provide
-a general instruction to read SP into a GPR, so the initial convention should
-not assume ordinary SP-relative local-variable addressing.
+Assignment updates an existing variable:
 
-## Build and test
+```flow
+count = count + 1;
+```
 
-    node test-flow-compiler.js
-    node test-flow-wasm.js my64.wasm
+A variable must be declared before it is used. A declaration is visible only
+after its initializer has been checked. A nested block introduces a scope.
+An inner declaration may shadow an outer variable; duplicate declarations in
+the same scope are errors.
+
+Implicit type conversions are not supported. An initializer, assignment,
+return expression, or operator operand must have the required type.
+
+## Expressions
+
+The initial subset supports:
+
+- Integer and boolean literals.
+- Variable references and parenthesized expressions.
+- Unary `-` for integers and `!` for booleans.
+- Arithmetic `+`, `-`, `*`, `/`.
+- Comparisons `==`, `!=`, `<`, `<=`, `>`, `>=`.
+
+Binary operators are left-associative. From lowest to highest precedence:
+
+1. Comparisons.
+2. Addition and subtraction.
+3. Multiplication and division.
+
+Comparisons return `bool`. Equality supports values of the same type.
+Ordering comparisons and arithmetic require integer operands. The two operands
+of a binary operation must have the same type.
+
+Integer literals are interpreted using the expected type supplied by their
+context; where no integer type is available, the initial compiler defaults
+them to `u64`. A literal outside the range of its selected type is a
+compile-time error. There are no literal suffixes.
+
+**Provisional:** The exact rules for literal inference in more complex
+expressions, signed overflow, division edge cases, and evaluation order remain
+subject to a dedicated semantics decision. The current implementation's
+behavior is documented separately in [FLOW-COMPILER.md](FLOW-COMPILER.md)
+where it is relevant to implementation and testing.
+
+## Statements and control flow
+
+The supported statements are local declarations, assignments, `if`/`else`,
+`while`, and `return`.
+
+An `if` condition must be `bool`:
+
+```flow
+if ready {
+    return 1;
+} else {
+    return 0;
+}
+```
+
+A `while` condition must be `bool`. The loop body is a block:
+
+```flow
+while count < 10 {
+    count = count + 1;
+}
+```
+
+The function must explicitly return a value of its declared result type on
+every reachable path. Reaching the closing brace is a compile-time error;
+the compiler does not synthesize an implicit return.
+
+Statements that are structurally unreachable are compile-time errors. In the
+initial conservative analysis, `return` makes following statements in the
+same block unreachable. An `if` is considered non-fallthrough only when both
+branches are non-fallthrough. A `while` is always considered capable of
+terminating, including when its condition is the literal `true`.
+
+## Function form and current limits
+
+The only supported function form is a parameterless `main` with an explicit
+result type:
+
+```flow
+fn main() -> u64 {
+    return 0;
+}
+```
+
+Additional functions, parameters, calls, arrays, pointers, explicit memory
+operations, and other types are not part of the initial subset.
+
+## Compile-time errors
+
+The compiler rejects malformed syntax, unknown names or types, duplicate
+same-scope declarations, invalid operands, type mismatches, out-of-range
+integer literals, unsupported function forms, missing returns, and
+structurally unreachable statements.
+
+Runtime traps are not compile-time errors. Their reporting belongs to the
+execution environment, not to the source-language compiler.
