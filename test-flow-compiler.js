@@ -25,6 +25,8 @@ function rejects(text, pattern) {
 compiles('/* block\ncomment */ fn main() -> u64 { // line comment\n let x: u64 = 0x10 + 0b10_01 * 2; return x; }');
 assert.match(compiles(source('return 2 + 3 * 4;')).assembly, /MUL[\s\S]*ADD/);
 assert.doesNotMatch(compiles(source('return 7;')).assembly, /LDI r0, 0/);
+assert.match(compiles(source('return -1;')).assembly, /SUB/);
+assert.match(compiles(i64('return -1;')).assembly, /SUB/);
 compiles(source('if true { return 1; } else { return 2; }'));
 compiles(source('if true { return 1; } else { if false { return 2; } else { return 3; } }'));
 rejects(source('let x: u64 = 1;'), /reach its end without returning/);
