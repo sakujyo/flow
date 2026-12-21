@@ -44,7 +44,7 @@ jobs:
         run: ./test-native
 
       - name: Build WebAssembly emulator
-        run: ./build-wasm.sh my64.wasm
+        run: bash ./build-wasm.sh my64.wasm
 
       - name: Run JavaScript and WebAssembly tests
         run: |
