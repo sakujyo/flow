@@ -79,15 +79,42 @@ Ordering comparisons and arithmetic require integer operands. The two operands
 of a binary operation must have the same type.
 
 Integer literals are interpreted using the expected type supplied by their
-context; where no integer type is available, the initial compiler defaults
-them to `u64`. A literal outside the range of its selected type is a
-compile-time error. There are no literal suffixes.
+context; where no integer type is available, they default to `u64`. A literal
+outside the range of its selected type is a compile-time error. There are no
+literal suffixes. The special literal magnitude (2^{63}) is accepted as the
+operand of unary minus when an `i64` value is expected, allowing the minimum
+`i64` value to be written directly as `-9223372036854775808`.
 
-**Provisional:** The exact rules for literal inference in more complex
-expressions, signed overflow, division edge cases, and evaluation order remain
-subject to a dedicated semantics decision. The current implementation's
-behavior is documented separately in [FLOW-COMPILER.md](FLOW-COMPILER.md)
-where it is relevant to implementation and testing.
+### Integer arithmetic
+
+Both `u64` and `i64` use 64-bit modular arithmetic for addition,
+subtraction, multiplication, and unary negation. Results wrap modulo
+(2^{64}); these operations do not raise overflow errors.
+
+For example, in `i64`, adding one to the maximum value produces the minimum
+value, and negating the minimum value produces the minimum value again.
+The underlying 64-bit result is the same for both integer types; the type
+determines how that bit pattern is interpreted.
+
+Comparisons and division do depend on signedness. `i64` comparisons use
+signed ordering and `i64` division is signed; `u64` comparisons and division
+are unsigned. Division by zero is a runtime error. Signed division of the
+minimum `i64` value by `-1` is also a runtime error.
+
+### Evaluation order
+
+Expressions are evaluated from left to right. For a binary expression, the
+left operand is evaluated before the right operand. A unary operand is
+evaluated before its operator is applied.
+
+A declaration's initializer is evaluated before the new variable becomes
+visible. An assignment's right-hand side is evaluated before the destination
+variable is updated. An `if` condition is evaluated once before selecting a
+branch; a `while` condition is evaluated before each iteration.
+
+The current subset has no function calls or other general side-effecting
+expressions, but this order is part of the language semantics and will also
+govern future constructs such as function arguments.
 
 ## Statements and control flow
 
