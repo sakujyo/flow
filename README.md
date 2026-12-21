@@ -228,5 +228,6 @@ node flowc.js examples/sum.flow examples/sum.asm
 node run-asm.js my64.wasm examples/sum.asm --result r0
 ```
 
-See [docs/FLOW-LANGUAGE.md](docs/FLOW-LANGUAGE.md) for the intentionally
-limited initial syntax and current ABI status.
+See [docs/FLOW-LANGUAGE.md](docs/FLOW-LANGUAGE.md) for the source-language
+reference and [docs/FLOW-COMPILER.md](docs/FLOW-COMPILER.md) for compiler
+implementation details and current limits.
