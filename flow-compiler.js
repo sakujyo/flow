@@ -101,20 +101,20 @@ class Parser {
       return { kind: 'let', name: name.value, type, value, token: name };
     }
     if (this.t.value === 'if') {
-      this.take('if');
+      const token = this.take('if');
       const test = this.expression(), yes = this.block();
       const no = this.t.value === 'else' ? (this.take('else'), this.block()) : [];
-      return { kind: 'if', test, yes, no };
+      return { kind: 'if', test, yes, no, token };
     }
     if (this.t.value === 'while') {
-      this.take('while');
+      const token = this.take('while');
       const test = this.expression();
-      return { kind: 'while', test, body: this.block() };
+      return { kind: 'while', test, body: this.block(), token };
     }
     if (this.t.value === 'return') {
-      this.take('return');
+      const token = this.take('return');
       const value = this.expression(); this.take(';');
-      return { kind: 'return', value };
+      return { kind: 'return', value, token };
     }
     if (this.t.kind === 'ident' && this.tokens[this.pos + 1].value === '=') {
       const name = this.ident(); this.take('=');
@@ -150,6 +150,31 @@ class Parser {
 
 const I64_MIN = -(1n << 63n), I64_MAX = (1n << 63n) - 1n;
 const U64_MAX = (1n << 64n) - 1n;
+
+/* Conservative structural control-flow analysis. */
+function analyzeBlock(body) {
+  let fallsThrough = true;
+  for (const s of body) {
+    if (!fallsThrough)
+      throw new FlowError('unreachable statement', s.token);
+
+    if (s.kind === 'return') {
+      s.fallsThrough = false;
+    } else if (s.kind === 'if') {
+      s.yesFallsThrough = analyzeBlock(s.yes);
+      s.noFallsThrough = analyzeBlock(s.no);
+      s.fallsThrough = s.yesFallsThrough || s.noFallsThrough;
+    } else if (s.kind === 'while') {
+      s.bodyFallsThrough = analyzeBlock(s.body);
+      /* A loop is conservatively considered capable of terminating. */
+      s.fallsThrough = true;
+    } else {
+      s.fallsThrough = true;
+    }
+    fallsThrough = s.fallsThrough;
+  }
+  return fallsThrough;
+}
 
 class Generator {
   constructor(resultType) {
@@ -316,13 +341,16 @@ class Generator {
       this.checkExpr(s.test, 'bool');
       const yes = this.label('if_yes'), no = this.label('if_no'), end = this.label('if_end');
       this.condition(s.test, yes, no);
-      this.emit(yes + ':'); this.statements(s.yes); this.emit('JMP ' + end);
-      this.emit(no + ':'); this.statements(s.no); this.emit(end + ':');
+      this.emit(yes + ':'); this.statements(s.yes);
+      if (s.yesFallsThrough) this.emit('JMP ' + end);
+      this.emit(no + ':'); this.statements(s.no);
+      if (s.fallsThrough) this.emit(end + ':');
     } else if (s.kind === 'while') {
       this.checkExpr(s.test, 'bool');
       const start = this.label('while_start'), body = this.label('while_body'), end = this.label('while_end');
       this.emit(start + ':'); this.condition(s.test, body, end);
-      this.emit(body + ':'); this.statements(s.body); this.emit('JMP ' + start);
+      this.emit(body + ':'); this.statements(s.body);
+      if (s.bodyFallsThrough) this.emit('JMP ' + start);
       this.emit(end + ':');
     } else if (s.kind === 'return') {
       this.checkExpr(s.value, this.resultType);
@@ -334,14 +362,14 @@ class Generator {
   }
   compile(body) {
     this.statements(body);
-    this.emit('LDI r0, 0');
-    this.emit('HALT');
     return this.lines.join('\n') + '\n';
   }
 }
 
 function compile(source) {
   const parsed = new Parser(source).parse();
+  if (analyzeBlock(parsed.body))
+    throw new FlowError('main function can reach its end without returning a value');
   const assembly = new Generator(parsed.result).compile(parsed.body);
   return { assembly, binary: assemble(assembly) };
 }
