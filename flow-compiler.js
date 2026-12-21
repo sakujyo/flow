@@ -206,7 +206,10 @@ class Generator {
         if (n.kind === 'name') return this.lookup(n.name, n.token).type;
         if (n.kind === 'bool') return 'bool';
         if (n.kind === 'unary') return hint(n.value);
-        if (n.kind === 'binary') return hint(n.left) || hint(n.right);
+        if (n.kind === 'binary') {
+          if (['==', '!=', '<', '<=', '>', '>='].includes(n.op)) return 'bool';
+          return hint(n.left) || hint(n.right);
+        }
         return undefined;
       };
       const operandType = comparison
