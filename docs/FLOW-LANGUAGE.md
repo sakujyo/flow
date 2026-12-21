@@ -57,4 +57,3 @@ not assume ordinary SP-relative local-variable addressing.
 ## Build and test
 
     node test-flow-compiler.js
-    node test-flow-wasm.js my64.wasm

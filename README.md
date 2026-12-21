@@ -223,7 +223,6 @@ comparisons, `if`/`else`, `while`, and `return` to MY64 assembly.
 
 ```sh
 node test-flow-compiler.js
-node test-flow-wasm.js my64.wasm
 node flowc.js examples/sum.flow examples/sum.asm
 node run-asm.js my64.wasm examples/sum.asm --result r0
 ```

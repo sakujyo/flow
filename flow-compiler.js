@@ -191,7 +191,13 @@ class Generator {
     } else if (node.kind === 'bool') type = 'bool';
     else if (node.kind === 'name') type = this.lookup(node.name, node.token).type;
     else if (node.kind === 'unary') {
-      type = this.checkExpr(node.value, expected);
+      if (node.op === '-' && node.value.kind === 'number' &&
+          expected === 'i64' && node.value.value === -I64_MIN) {
+        node.value.type = 'i64';
+        type = 'i64';
+      } else {
+        type = this.checkExpr(node.value, expected);
+      }
       if (node.op === '!' && type !== 'bool') throw new FlowError("'!' requires bool", node.token);
       if (node.op === '-' && type === 'bool') throw new FlowError("unary '-' requires an integer", node.token);
     } else {
