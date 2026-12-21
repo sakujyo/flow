@@ -66,5 +66,7 @@ rejects(source('let x: bool = true; return x + x;'));
 rejects(source('let x: u64 = 1; if x { return 1; } return 0;'));
 rejects(source('return missing;'));
 rejects(source('let x: u64 = 1; let x: u64 = 2; return x;'));
+rejects(source('let true: u64 = 1; return 0;'), /reserved word/);
+rejects(source('let if: u64 = 1; return 0;'), /reserved word/);
 
 console.log('flow compiler tests: PASS');
