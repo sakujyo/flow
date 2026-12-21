@@ -24,6 +24,17 @@ function rejects(text, pattern) {
 
 compiles('/* block\ncomment */ fn main() -> u64 { // line comment\n let x: u64 = 0x10 + 0b10_01 * 2; return x; }');
 assert.match(compiles(source('return 2 + 3 * 4;')).assembly, /MUL[\s\S]*ADD/);
+assert.doesNotMatch(compiles(source('return 7;')).assembly, /LDI r0, 0/);
+compiles(source('if true { return 1; } else { return 2; }'));
+compiles(source('if true { return 1; } else { if false { return 2; } else { return 3; } }'));
+rejects(source('let x: u64 = 1;'), /reach its end without returning/);
+rejects(source('if true { return 1; }'), /reach its end without returning/);
+rejects(source('while true { return 1; }'), /reach its end without returning/);
+rejects(source('return 1; return 2;'), /unreachable statement/);
+rejects(source('if true { return 1; } else { return 2; } return 3;'), /unreachable statement/);
+rejects(source('if true { return 1; } else { return 2; } let x: u64 = 3;'), /unreachable statement/);
+rejects(source('while false { return 1; return 2; } return 3;'), /unreachable statement/);
+compiles(source('while true { return 1; } return 2;'));
 assert.match(compiles(source('return 20 - 6 - 2;')).assembly, /SUB/);
 assert.match(compiles(source('let b: bool = !false; if b == true { return 1; } return 0;')).assembly, /XOR/);
 compiles(i64('let a: i64 = 1; let b: i64 = 2; let c: bool = (a < b) == true; if c { return 1; } return 0;'));
