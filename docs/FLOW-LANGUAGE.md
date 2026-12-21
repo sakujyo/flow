@@ -4,9 +4,7 @@ flow is an experimental, statically typed programming language. This document
 describes the source-language rules of the initial compiler subset. It does not
 define MY64 instructions, registers, or code-generation strategy.
 
-This is an evolving draft, not a stable language specification. Sections marked
-**Provisional** describe current behavior that still needs an explicit design
-decision before the language semantics are frozen.
+This is an evolving draft, not a stable language specification.
 
 ## Source files and lexical structure
 
