@@ -63,6 +63,8 @@ class Parser {
   }
   ident() {
     if (this.t.kind !== 'ident') throw new FlowError('expected identifier', this.t);
+    if (['fn', 'let', 'if', 'else', 'while', 'return', 'true', 'false'].includes(this.t.value))
+      throw new FlowError("reserved word '" + this.t.value + "' cannot be an identifier", this.t);
     return this.tokens[this.pos++];
   }
   type() {
