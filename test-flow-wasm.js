@@ -20,6 +20,8 @@ async function main() {
     ['negated i64 minimum wraps', 'fn main() -> i64 { return -(-9223372036854775808); }', 0x8000000000000000n],
     ['signed division truncates toward zero', 'fn main() -> i64 { let a: i64 = -21; let b: i64 = 4; return a / b; }', 0xfffffffffffffffbn],
     ['signed comparison', 'fn main() -> u64 { let a: i64 = -2; let b: i64 = -1; if a < b { return 1; } else { return 0; } }', 1n],
+    ['comparison literal inherits i64', 'fn main() -> u64 { let x: i64 = -2; if x < -1 { return 1; } else { return 0; } }', 1n],
+    ['unconstrained negative literal comparison defaults to u64', 'fn main() -> u64 { if -1 > 0 { return 1; } else { return 0; } }', 1n],
     ['boolean not', 'fn main() -> u64 { let b: bool = !false; if b { return 7; } return 0; }', 7n],
     ['nested control flow', 'fn main() -> u64 { let i: u64 = 0; let s: u64 = 0; while i < 6 { if i < 4 { s = s + i; } i = i + 1; } return s; }', 6n],
     ['comparison expression', 'fn main() -> u64 { let a: u64 = 3; let b: bool = a == 3; if b { return 9; } return 0; }', 9n],
