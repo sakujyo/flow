@@ -83,6 +83,13 @@ literal suffixes. The special literal magnitude (2^{63}) is accepted as the
 operand of unary minus when an `i64` value is expected, allowing the minimum
 `i64` value to be written directly as `-9223372036854775808`.
 
+A comparison produces `bool`, so its result type does not determine the
+integer type of its operands. If either operand provides an integer type
+context (for example, a typed variable), that type is used for the other
+operand. If neither operand provides one, integer literals default to `u64`.
+Thus, `-1 < 0` is an unsigned comparison and evaluates to `false`; with an
+`i64` variable as the other operand, the literal `-1` is interpreted as `i64`.
+
 ### Integer arithmetic
 
 Both `u64` and `i64` use 64-bit modular arithmetic for addition,
